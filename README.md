@@ -12,69 +12,76 @@ AI 에이전트 대상 광고의 **집계 기준을 검증**하고, 그 결과�
 
 처음 실행할 때는 **규칙 기반 추천기, 시연 지갑, 로컬 블록체인**을 사용합니다. 이 구성은 GitHub 계정, Claude API 키, MetaMask, 테스트 ETH 없이 실행할 수 있습니다. 데이터베이스는 프로젝트 폴더에 SQLite 파일로 생성됩니다.
 
-### 1. Node.js 설치 및 폴더 열기
+### 1. PowerShell 열기와 프로젝트 폴더 준비
 
-1. [Node.js 다운로드](https://nodejs.org/en/download)에서 Windows용 **Node.js 24.x**를 npm과 함께 설치합니다. 프로젝트가 Windows에서 검증한 버전은 24.15.0입니다.
-2. [저장소](https://github.com/HanYe0ng/AgentAD_Trush)에서 **Code → Download ZIP**을 선택하고 압축을 모두 풉니다. Git을 사용하는 경우에는 아래 두 명령으로 같은 소스를 받을 수 있습니다.
-   
+1. Windows 키를 누르고 `PowerShell`을 검색한 뒤 **Windows PowerShell**을 엽니다.
+2. 아래 두 명령을 한 줄씩 입력합니다. Node.js와 npm 버전이 표시되면 다음 단계로 넘어갑니다.
+
+   ```powershell
+   node -v
+   npm -v
+   ```
+
+   명령을 찾을 수 없으면 [Node.js 다운로드](https://nodejs.org/en/download)에서 Windows용 **Node.js 24.x**를 npm과 함께 설치한 뒤 PowerShell을 새로 열어 다시 확인합니다. 프로젝트에서 검증한 버전은 24.15.0입니다. `npm.ps1` 실행이 차단되면 아래 [문제 해결](#막혔을-때)을 참고하세요.
+
+3. [저장소](https://github.com/HanYe0ng/AgentAD_Trush)에서 **Code → Download ZIP**을 선택하고 압축을 풉니다. 파일 탐색기에서 **package.json이 보이는 폴더**를 연 뒤, 위쪽 **주소창**에 `powershell`을 입력하고 Enter를 누릅니다. 해당 프로젝트 폴더에서 새 PowerShell 창이 열립니다.
+
+   Git으로 받으려면 ZIP 다운로드 대신 처음 연 PowerShell에서 다음을 실행합니다.
+
    ```powershell
    git clone https://github.com/HanYe0ng/AgentAD_Trush.git
    cd AgentAD_Trush
    ```
-3. ZIP으로 받았다면 파일 탐색기에서 **package.json과 .env.example이 보이는 폴더**까지 들어갑니다. 주소창에 `powershell`을 입력하고 Enter를 누르면 그 폴더에서 터미널이 열립니다. 이후 새 터미널도 같은 폴더에서 여세요.
 
-```powershell
-node -v
-npm.cmd -v
-Test-Path .\package.json
-```
-
-Node 버전, npm 버전, 마지막 줄에 `True`가 나오면 준비됐습니다. 아래 예시는 PowerShell 실행 정책의 영향을 받지 않는 `npm.cmd`를 사용합니다. macOS와 Linux에서는 `npm`을 사용하고, 다음 단계의 파일 복사는 `cp .env.example .env`로 실행하세요.
+4. 프로젝트 폴더에서 `Test-Path .\package.json`을 실행해 `True`가 나오는지 확인합니다. 이후 설치와 실행 명령은 이 폴더에서 입력합니다.
 
 ### 2. 환경 설정과 최초 설치
 
-처음 내려받은 폴더에서 다음 명령을 한 줄씩 실행합니다. 이미 설정한 `.env`가 있다면 복사 단계를 건너뜁니다.
+Windows에서는 처음 내려받은 폴더에서 다음 명령을 한 줄씩 실행합니다. 이미 설정한 `.env`가 있다면 복사 단계를 건너뜁니다.
 
 ```powershell
 Copy-Item .env.example .env
 notepad .env
 ```
 
-메모장에서 `# AI_PROVIDER=` 줄을 찾아 **줄 전체를** `AI_PROVIDER=rule`로 바꾸고 저장합니다. `DATABASE_URL="file:./demo.db"`와 `CHAIN_NETWORK=localhost`는 예제 값을 사용합니다. 메모장을 닫고 터미널에서 다음 명령을 실행합니다.
+macOS와 Linux에서는 `cp .env.example .env`를 실행하고 텍스트 편집기로 `.env`를 엽니다.
+
+편집기에서 `# AI_PROVIDER=` 줄을 찾아 **줄 전체를** `AI_PROVIDER=rule`로 바꾸고 저장합니다. `DATABASE_URL="file:./demo.db"`와 `CHAIN_NETWORK=localhost`는 예제 값을 사용합니다. 메모장을 닫고 터미널에서 다음 명령을 실행합니다.
 
 ```powershell
-npm.cmd ci
-npm.cmd run setup
+npm install
+npm run setup
 ```
 
-첫 설치와 초기 컴파일은 인터넷에 연결한 상태에서 진행하세요. 첫 명령은 저장소에 고정된 버전의 패키지를 설치합니다. 두 번째 명령은 컨트랙트를 컴파일하고 웹 앱에서 사용할 ABI와 SQLite 데이터베이스를 준비합니다. 두 명령이 모두 오류 없이 끝나고 `Test-Path .\prisma\demo.db`가 `True`이면 다음으로 넘어갑니다.
+첫 설치와 초기 컴파일은 인터넷에 연결한 상태에서 진행하세요. `npm install`은 프로젝트에 필요한 패키지를 설치합니다. 두 번째 명령은 컨트랙트를 컴파일하고 웹 앱에서 사용할 ABI와 SQLite 데이터베이스를 준비합니다. 두 명령이 모두 오류 없이 끝나고 `Test-Path .\prisma\demo.db`가 `True`이면 다음으로 넘어갑니다.
 
 ### 3. 두 터미널에서 실행
 
 **터미널 1 — 로컬 체인.** 설치에 사용한 창에서 실행합니다. RPC 주소 `127.0.0.1:8545`가 표시되면 이 창을 켜 둡니다. 명령 입력줄이 돌아오지 않는 것이 정상입니다.
 
 ```powershell
-npm.cmd run chain
+npm run chain
 ```
 
 **터미널 2 — 계약 배포와 웹 앱.** 같은 프로젝트 폴더에서 PowerShell을 하나 더 엽니다. 첫 명령이 성공하면 두 번째 명령을 실행합니다.
 
 ```powershell
-npm.cmd run chain:deploy
-npm.cmd run dev
+npm run chain:deploy
+npm run dev
 ```
 
 배포 정보는 `deployments/localhost.json`에 저장됩니다. 터미널 2도 켜 둔 채 브라우저에서 [로컬 앱](http://localhost:3000)을 엽니다. 개발 서버가 다른 포트를 안내하면 터미널에 출력된 Local 주소를 사용하세요. 오른쪽 위에 **로컬 블록체인**과 **시연 지갑**, 홈에 **아직 광고 계약이 없어요**가 보이면 첫 실행에 성공한 것입니다.
 
 ### 종료와 재실행
 
-웹 앱만 껐다 켤 때는 체인 창을 유지하고 터미널 2에서 Ctrl+C를 누른 뒤 `npm.cmd run dev`를 실행합니다. 두 창을 모두 종료하려면 각 창에서 Ctrl+C를 누릅니다. 로컬 체인을 다시 켜면 이전 체인 기록은 사라지고 SQLite 기록은 남습니다. **기존 시연 기록을 비우고 새로 시작할 때만** 터미널 1에서 체인을 켠 뒤, 터미널 2에서 `npm.cmd run demo:reset`을 실행하세요. 이 명령은 시연 DB의 캠페인과 보고서를 삭제하고 컨트랙트를 다시 배포합니다. 이어서 웹 앱을 실행하거나 이미 실행 중인 앱을 새로고침합니다.
+웹 앱만 껐다 켤 때는 체인 창을 유지하고 터미널 2에서 Ctrl+C를 누른 뒤 `npm run dev`를 실행합니다. 두 창을 모두 종료하려면 각 창에서 Ctrl+C를 누릅니다. 로컬 체인을 다시 켜면 이전 체인 기록은 사라지고 SQLite 기록은 남습니다. **기존 시연 기록을 비우고 새로 시작할 때만** 터미널 1에서 체인을 켠 뒤, 터미널 2에서 `npm run demo:reset`을 실행하세요. 이 명령은 시연 DB의 캠페인과 보고서를 삭제하고 컨트랙트를 다시 배포합니다. 이어서 웹 앱을 실행하거나 이미 실행 중인 앱을 새로고침합니다.
 
 ### 막혔을 때
 
 | 증상 | 확인할 곳 |
 | --- | --- |
-| `node` 또는 `npm.cmd`를 찾을 수 없음 | Node.js 설치 후 PowerShell을 닫았다가 새로 열고 버전을 다시 확인합니다. |
+| `npm.ps1`을 로드할 수 없거나 스크립트 실행이 차단됨 | PowerShell에서 해당 명령의 `npm`만 `npm.cmd`로 바꿔 실행합니다. 예를 들어 버전 확인은 `npm.cmd -v`, 패키지 설치는 `npm.cmd install`, 초기 설정은 `npm.cmd run setup`입니다. |
+| `node` 또는 `npm`를 찾을 수 없음 | Node.js 설치 후 PowerShell을 닫았다가 새로 열고 버전을 다시 확인합니다. |
 | `package.json`을 찾을 수 없음 | `Test-Path .\package.json`을 실행합니다. ZIP을 푼 폴더 안에 같은 이름의 폴더가 한 번 더 있는지 확인합니다. |
 | 배포 중 연결 거부 또는 화면에 ‘블록체인 연결 필요’ 표시 | 터미널 1의 노드가 실행 중인지 확인합니다. 첫 설치라면 터미널 2에서 배포가 성공했는지 확인한 뒤 새로고침합니다. |
 | 8545 포트가 이미 사용 중 | 기존에 열어 둔 프로젝트 체인 창을 찾습니다. 해당 노드가 실행 중이면 그 창을 유지하고 터미널 2 단계로 이동합니다. |
@@ -100,7 +107,7 @@ npm.cmd run dev
 
 ### Claude API (선택)
 
-Claude 추천을 쓰려면 `.env`에서 `AI_PROVIDER=anthropic`으로 바꾸고 `ANTHROPIC_API_KEY`를 설정합니다. 외부 API 연결이 필요합니다. 개발 서버를 재시작하고 별도 터미널에서 `npm.cmd run ai:check`로 응답을 확인합니다. 처음 시연할 때는 `AI_PROVIDER=rule`을 사용하면 아래 예시와 같은 결과를 재현할 수 있습니다.
+Claude 추천을 쓰려면 `.env`에서 `AI_PROVIDER=anthropic`으로 바꾸고 `ANTHROPIC_API_KEY`를 설정합니다. 외부 API 연결이 필요합니다. 개발 서버를 재시작하고 별도 터미널에서 `npm run ai:check`로 응답을 확인합니다. 처음 시연할 때는 `AI_PROVIDER=rule`을 사용하면 아래 예시와 같은 결과를 재현할 수 있습니다.
 예산 조건(“3만 원 이하”)은 두 방식 모두 서버에서 먼저 반영합니다. AI는 광고 기록을 **발생**시킬 뿐, 판정에는 쓰이지 않습니다.
 
 ## 시연 순서 (약 4분)
