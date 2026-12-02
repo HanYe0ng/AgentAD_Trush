@@ -263,7 +263,7 @@ tests/  verification/  contract/  e2e/
 | 김승현 | `app/api/`, `lib/ai`, `lib/ads`, `lib/events`, `lib/verification`, `lib/policy`, `policies/`, `prisma/` |
 | 설선선 | `components/` 화면·UX, 화면 표시 측정(`components/shopping/product-card.tsx`), `tests/e2e/` |
 
-## MVP 한계 (발표 Q&A 참고)
+## MVP 한계
 
 - `AD_PRESENTED`는 렌더링 사실이지 사람이 읽었다는 증거가 아닙니다.
 - 자체 쇼핑 AI·프론트엔드가 보낸 기록을 쓰므로, 보고 **이전**의 조작은 해시만으로 막지 못합니다. 상용화하려면 독립 측정 SDK가 필요합니다.
